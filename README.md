@@ -26,6 +26,12 @@ This version plays **its own synth from audio input**. It does **not** create MI
 
 Melodee owns **B1–B3** and does not forward these buttons to plugins. Consequently the requested left / confirm / right layout cannot be assigned to them in an ordinary plugin. Use the **main encoder to browse, encoder push to confirm**, then **K1–K3** to edit the visible parameters. Push again to return to page selection. Minus/Plus also browse where Melodee forwards them. This is an explicit host limitation, not an implemented B1–B3 mapping.
 
+## Input-routing correction
+
+**The original Audio-track live-monitoring instructions were incorrect.** In Melodee 0.11.0 the live Audio-track monitor joins the master after track effects. It does not feed this plugin on that track. A Plugin instrument track also receives cleared audio input, so changing the VST type alone cannot supply the microphone.
+
+The existing host path that explicitly supplies microphone input before track effects is a **MIDI track's AUDIO return**. This is source-verified, not yet tested on hardware. See the corrected guide below. A direct microphone-powered **Plugin instrument track** needs a Melodee host extension; see [Host integration](docs/HOST-INTEGRATION.md).
+
 ## Install and start
 
 1. Run **Melodee 0.11.0** on your MPC Sample. Its supported underlying firmware builds are 1.3.0.12, 1.4.0.7 and 1.4.0.8. Verbal Sample does not install or modify Melodee or firmware.
@@ -34,9 +40,9 @@ Melodee owns **B1–B3** and does not forward these buttons to plugins. Conseque
    Melodee/Plugins/Verbal Sample/VerbalSample.so
    Melodee/Plugins/Verbal Sample/VerbalSample.sample-pages.json
    ```
-3. In Melodee select an empty track with **PAD BANK + pad**, choose **Audio** with the encoder and push.
-4. On **INPUT**, choose **Mic** (or your rear input) with K1 and **Monitor On** with K2. Use headphones; Melodee mutes the speaker when monitoring its built-in mic.
-5. From the audio track's Stage press **B3 → FX**. Select an empty slot and add **Plugin → VerbalSample.so** from the folder above. See the [guide](docs/USER-GUIDE.md) for the plugin panel and its controls.
+3. For the existing effect build, select a **MIDI** track. From its Stage open **B3 EDIT → B2 MAP → Audio** and push the encoder.
+4. Set **K1 INPUT → Mic**, **K2 MONITOR → On** and a moderate **K3 LEVEL**. Use headphones. Do not select the rear input on another track/loop at the same time.
+5. Open that same track's **FX** chain and add **Plugin → VerbalSample.so** from the folder above. This uses the MIDI track's audio-return route; it does not create MIDI notes. See the corrected [guide](docs/USER-GUIDE.md) and its hardware-test caveat.
 
 No SSH/root commands are needed to copy or use this plugin on an existing Melodee installation. Melodee itself requires its normal Developer Mode/SD-card setup. This build is **not** a stock MPC Sample Knob FX, Live III package or desktop MPC plugin.
 

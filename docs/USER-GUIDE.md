@@ -13,18 +13,24 @@ Download the ARM64 package from this repository's v0.1.1 prerelease. Extract it 
 
 To remove it, remove the effect from its track, save the project, stop Melodee and delete that folder. Existing Live III Verbal installations and projects are unaffected.
 
-## Hear your voice as the synth
+## Input-routing correction — 2026-12-02
+
+The first release guide incorrectly directed the live microphone through an Audio track's effect chain. Melodee 0.11.0 monitors that source into the master after the individual track chains. Selecting Mic on that Audio track therefore does not supply live input to Verbal there. A recorded take can play through the track's effects, but the live monitoring path is different.
+
+The source exposes a microphone return on **MIDI tracks** that does pass through their track effects. The steps below describe that existing route. They are source-verified and still require an MPC Sample test. A true Plugin instrument track with Mic as its source needs a host extension; simply changing Verbal's instrument flag will not work.
+
+## Hear your voice through the existing effect build
 
 1. Connect headphones.
-2. Select an empty track using **PAD BANK + pad**. Choose **Audio** and push the main encoder.
-3. The audio track opens on **INPUT**. K1 selects **Mic**, Rear L/R or another source. K2 selects **Monitor On**. Start with a moderate hardware/host gain so that the input does not clip.
-4. Press **B3** from the track's Stage to open **FX**. Choose an empty slot, open the effect picker and select **Plugin**, then `VerbalSample.so` in `Melodee/Plugins/Verbal Sample`.
+2. Select an empty track using **PAD BANK + pad**. Choose **MIDI** and push the main encoder. An external MIDI synth is not required for this audio-return use; avoid routing note output to external gear unnecessarily.
+3. On the MIDI track's Stage press **B3 EDIT**, then **B2 MAP**, turn to **Audio** and push. Set **K1 INPUT → Mic**, **K2 MONITOR → On**, and a moderate **K3 LEVEL**.
+4. Open **that same MIDI track's FX chain** (its FX page in Stage). Choose an empty slot, open the effect picker and select **Plugin**, then `VerbalSample.so` in `Melodee/Plugins/Verbal Sample`. Do not put Verbal on an unrelated effect bus.
 5. The plugin draws a compact view below the effect slots. **Push the encoder once** to open Melodee's full plugin page. **Push again** to open Verbal's selected INPUT page.
 6. K1–K3 now adjust the three displayed parameters. If a pot has not picked up its stored value yet, a small coloured pickup dot shows its current position outside the knob. Turn toward the displayed value until it engages.
 7. Sing or hum a clear held note. The note readout, input meter and keyboard should respond. Avoid speaker bleed into the microphone.
 8. Press **B3** to return from the full page to Melodee's effect chain. B1–B3 retain Melodee's labelled actions.
 
-If no sound arrives: verify INPUT monitoring, track mute/level, FX bypass and the plugin's Input channel. LEFT is the default; try STEREO for an unfamiliar source. Set Mixer Mix to 0% VOX for synth only and raise Level moderately. Then adjust Gate and Conf only if the input is too quiet or noisy.
+If no sound arrives: verify the MIDI track's AUDIO return input/monitor/level, track mute/level, FX bypass and the plugin's Input channel. If Mic says IN USE, release rear-input use on other tracks/loops first. LEFT is the default; try STEREO for an unfamiliar source. Set Mixer Mix to 0% VOX for synth only and raise Level moderately. Then adjust Gate and Conf only if the input is too quiet or noisy.
 
 ## Pages and navigation
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Documentation correction — 2026-12-02
+
+- Correct the live microphone route: Audio-track monitoring bypasses the track FX; document the MIDI-track AUDIO return and the host work required for a true microphone instrument. Plugin binaries are unchanged.
+
 ## 0.1.1 — 2026-12-02
 
 - Improve spacing in the compact effect-strip selector and parameter cards; keep the minimum-height fallback readable.
