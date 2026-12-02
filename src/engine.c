@@ -15,10 +15,10 @@
 #define N 512
 #define PI 3.14159265358979323846
 #ifdef VOICESYNTH_PLAYER
-#define NP 21
+#define NP 31
 #define VOICE_DEFAULT 0
 #define STATE_TAG "VS2"
-#define EFFECT_VALUES(...)
+#define EFFECT_VALUES(...) , __VA_ARGS__
 #else
 #define NP 31
 #define VOICE_DEFAULT 1
@@ -27,7 +27,7 @@
 #endif
 #ifdef VOICESYNTH_PLAYER
 #define PLAYER_VOICES 16
-typedef struct {double phase,freq,amp,filter,velocity;int note,channel,held;unsigned age;} PlayerVoice;
+typedef struct {double phase,phase2,freq,amp,filter,velocity;int note,channel,held;unsigned age;} PlayerVoice;
 #endif
 /* Append only: the first 21 stored engine values and 23 host slots are stable. */
 static const char *keys[NP]={"input","threshold","confidence","octave","mode","root","scale","wave","tone","glide","attack","release","output","dry","enabled","sensitivity","key","response","midi_out","midi_channel","sound" EFFECT_VALUES("synth_on","mix","midi_only","mic_gain","chord","stability","osc2_wave","osc2_octave","osc2_detune","osc2_level")};
@@ -110,7 +110,8 @@ static void destroy(void*v){Voice*s=v;note_off(s);
 vs_midi_destroy(s->midi);vs_patch_close(s->patch);free(s);}
 static void midi(void*v,const uint8_t*m,int n){Voice*s=v;(void)s;(void)m;(void)n;
 #ifdef VOICESYNTH_PLAYER
- if(n<3)return;int type=m[0]&0xf0;
+ if(n<3)return;
+ int type=m[0]&0xf0;
  if(m[1]>127||m[2]>127)return;
  int channel=m[0]&15;
  if(type==0x90&&m[2]){
@@ -193,8 +194,13 @@ static int get(void*v,const char*k,char*b,int n){Voice*s=v;
 #ifndef VOICESYNTH_PLAYER
  if(!strncmp(k,"voice_",6))return feedback_get(s,k,b,n);
 #endif
+#ifdef VOICESYNTH_PLAYER
+ if(!strcmp(k,"sample_note"))return snprintf(b,n,"%d",s->voiced?s->midi_note:-1);
+ if(!strcmp(k,"sample_mask")){int mask=0;for(int i=0;i<PLAYER_VOICES;i++)if(s->voices[i].held)mask|=1<<(s->voices[i].note%12);return snprintf(b,n,"%d",mask);}
+#else
  if(!strcmp(k,"sample_note"))return snprintf(b,n,"%d",s->voiced?(int)clamp(round(s->note),0,127):-1);
  if(!strcmp(k,"sample_mask")){int notes[4],mask=0;if(s->voiced){int count=chord_notes(s,(int)clamp(round(s->note),0,127),notes);for(int i=0;i<count;i++)mask|=1<<(notes[i]%12);}return snprintf(b,n,"%d",mask);}
+#endif
  if(!strcmp(k,"state")){char state[768];int len=snprintf(state,sizeof state,STATE_TAG);for(int i=0;i<NP;i++)len+=snprintf(state+len,sizeof state-len,",%.9g",s->p[i]);return snprintf(b,n,"%s",state);}
  for(int i=0;i<NP;i++)if(!strcmp(k,keys[i]))return snprintf(b,n,"%.9g",s->p[i]);
  if(!strcmp(k,"channel_pick"))return snprintf(b,n,"%.0f",round(s->p[19])-1);
@@ -534,7 +540,9 @@ static void process(void*v,const int16_t*in,int16_t*out,int frames){Voice*s=v;vs
    if(!voice->held&&voice->amp<1e-6){voice->note=-1;continue;}
    count++;sum_amp+=voice->amp;peak_amp=fmax(peak_amp,voice->amp);voice->freq+=glide*(targets[j]-voice->freq);
    double step=clamp(voice->freq/SR,.0001,.4);voice->phase+=step;if(voice->phase>=1)voice->phase-=1;
-   double y=oscillator(voice->phase,step,(int)round(s->p[20]));voice->filter+=filt*(y-voice->filter);
+   double ratio2=pow(2,(12*round(s->p[28])+s->p[29]/100)/12.);
+   double step2=clamp(voice->freq*ratio2/SR,.0001,.4);voice->phase2=fmod(voice->phase2+step2,1.);
+   double y=(oscillator(voice->phase,step,(int)round(s->p[20]))+s->p[30]*oscillator(voice->phase2,step2,(int)round(s->p[27])))/(1+s->p[30]);voice->filter+=filt*(y-voice->filter);
    mixed+=voice->filter*voice->amp;
   }
   /* Quiet release tails must not make each following melody note quieter.

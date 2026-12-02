@@ -34,12 +34,19 @@ inline float normal(int i,double x) {
 }
 inline float canonical(int i,float v) { return normal(i,actual(i,std::clamp(v,0.f,1.f))); }
 struct Page { const char* name; int ids[3]; };
+#ifdef VERBAL_INSTRUMENT
+constexpr Page pages[] = {
+ {"OSCILLATOR 1",{20,12,15}}, {"OSCILLATOR 2",{27,28,30}},
+ {"TONE AND TUNE",{8,29,9}}, {"ENVELOPE",{10,11,15}}
+};
+#else
 constexpr Page pages[] = {
  {"INPUT",{24,1,2}}, {"TRACKING",{17,26,3}}, {"SCALE",{5,6,25}},
  {"KEY",{16,4,0}}, {"OSCILLATOR 1",{20,12,15}},
  {"OSCILLATOR 2",{27,28,30}}, {"TONE AND TUNE",{8,29,9}},
  {"ENVELOPE",{10,11,15}}, {"MIXER",{22,13,12}}
 };
+#endif
 constexpr int page_count = sizeof(pages)/sizeof(pages[0]);
 inline void value_text(int i,float v,char*b,size_t size) {
  double x=actual(i,v); int n=int(std::round(x));

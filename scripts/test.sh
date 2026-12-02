@@ -11,3 +11,5 @@ gcc "${flags[@]}" -std=c11 tests/engine_regression.c build/test/engine.o build/t
 ASAN_OPTIONS=detect_leaks=0 build/test/engine-regression
 g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc -Ivendor/sample-sdk tests/load_test.cpp -ldl -o build/test/load-test
 build/test/load-test
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc tests/instrument_test.cpp -ldl -o build/test/instrument-test
+build/test/instrument-test

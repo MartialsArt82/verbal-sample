@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-02
+
+- Add independently identified MIDI instrument with a 16-voice synth and second oscillator. Retain the microphone effect.
+- Document the matching native Melodee Voice MIDI host integration separately from vanilla compatibility.
+
+
 ## Documentation correction — 2026-12-02
 
 - Correct the live microphone route: Audio-track monitoring bypasses the track FX; document the MIDI-track AUDIO return and the host work required for a true microphone instrument. Plugin binaries are unchanged.

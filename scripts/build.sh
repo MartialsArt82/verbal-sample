@@ -16,3 +16,6 @@ else echo "Usage: $0 [native|aarch64]" >&2; exit 2; fi
 "${cc[@]}" "${common[@]}" -std=c11 -c src/engine.c -o "build/$target/engine.o"
 "${cc[@]}" "${common[@]}" -std=c11 -c src/platform.c -o "build/$target/platform.o"
 "${cxx[@]}" "${common[@]}" -std=c++17 -Ivendor/sample-sdk -shared src/plugin.cpp "build/$target/engine.o" "build/$target/platform.o" -lm -Wl,--version-script=src/exports.map -o "build/$target/VerbalSample.so"
+
+"${cc[@]}" "${common[@]}" -DVOICESYNTH_PLAYER=1 -Wno-unused-function -std=c11 -c src/engine.c -o "build/$target/instrument-engine.o"
+"${cxx[@]}" "${common[@]}" -DVERBAL_INSTRUMENT=1 -std=c++17 -Ivendor/sample-sdk -shared src/plugin.cpp "build/$target/instrument-engine.o" "build/$target/platform.o" -lm -Wl,--version-script=src/exports.map -o "build/$target/VerbalInstrument.so"

@@ -17,7 +17,11 @@ extern "C" {
 #include "canvas.h"
 
 namespace {
-constexpr uint32_t version=101, uid=0x5662536d; // VbSm; independent from Live III Verbal PwVs.
+#ifdef VERBAL_INSTRUMENT
+constexpr uint32_t version=200, uid=0x56625369; // VbSi
+#else
+constexpr uint32_t version=200, uid=0x5662536d;
+#endif // VbSm; independent from Live III Verbal PwVs.
 constexpr uint32_t bg=0x373c42, text=0xf0f0ee, dim=0xa7adb4, card=0x15191e;
 constexpr uint32_t colours[3]={0xff596e,0x52da9a,0x6ab5ff};
 struct Plugin {
@@ -27,6 +31,7 @@ struct Plugin {
  std::atomic<int> note{-1}, mask{0}, meter{0};
  std::atomic<uint32_t> revision{1};
  std::atomic<bool> reset_requested{false};
+ std::array<std::array<uint8_t,3>,256> midi_pending{}; unsigned midi_count=0;
  double rate=48000, clock=0; uint64_t input_count=0, rendered=0;
  int16_t input_block[128]{}; float output_ring[512][2]{}; float previous_input[2]{};
  unsigned fill=0, snapshot_frames=0;
@@ -60,6 +65,8 @@ struct Plugin {
   if(!engine){std::fill_n(out[0],n,0);std::fill_n(out[1],n,0);return;}
   if(reset_requested.exchange(false))reset();
   apply();
+  for(unsigned i=0;i<midi_count;i++)api->midi(engine,midi_pending[i].data(),3);
+  midi_count=0;
   const double ratio=44100./rate;
   for(int f=0;f<n;f++){
    float x[2]={in&&in[0]?in[0][f]:0,in&&in[1]?in[1][f]:0};
@@ -103,7 +110,7 @@ bool draw(const void* e,const sample_screen_frame_t*f){
  Canvas g{f->pixels,int(f->width),int(f->height),int(f->stride)};
  // A quiet brushed surface; static lines, no full-screen animation.
  for(int y=0;y<g.h;y++)g.fill(0,y,g.w,1,bg+uint32_t(y%4==0?0x020202:0));
- g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.1.1",dim,1);
+ g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.2.0",dim,1);
  int showing=s.choosing?s.pending:s.page;
  g.print(8,28,pages[showing].name,colours[1],1);
  char status[48];
@@ -177,13 +184,38 @@ intptr_t dispatch(Vst2Effect*e,int32_t op,int32_t index,intptr_t value,void*ptr,
  case 12:s.reset_requested.store(true);return 0;
  case 23:if(!ptr)return 0;s.chunk.magic=uid;s.chunk.version=1;s.chunk.count=parameter_count;for(int i=0;i<parameter_count;i++)s.chunk.values[i]=s.value(i);*static_cast<void**>(ptr)=&s.chunk;return sizeof(s.chunk);
  case 24:{if(!ptr||value!=sizeof(s.chunk))return 0;Plugin::Chunk c;std::memcpy(&c,ptr,sizeof c);if(c.magic!=uid||c.version!=1||c.count!=parameter_count)return 0;for(float v:c.values)if(!std::isfinite(v)||v<0||v>1)return 0;for(int i=0;i<parameter_count;i++)s.values[i].store(canonical(i,c.values[i]));s.revision.fetch_add(1);return 1;}
+#ifdef VERBAL_INSTRUMENT
+ case 25:{
+  struct Events {int32_t count;intptr_t reserved;void* events[1];};
+  struct MidiEvent {int32_t type,size,delta,flags,note_length,note_offset;uint8_t data[4];char rest[4];};
+  if(!ptr)return 0;
+  auto*events=static_cast<Events*>(ptr);
+  for(int i=0;i<std::clamp(events->count,0,256);i++){auto*m=static_cast<MidiEvent*>(events->events[i]);if(m&&m->type==1&&m->size>=24&&s.midi_count<s.midi_pending.size())s.midi_pending[s.midi_count++]={m->data[0],m->data[1],m->data[2]};}
+  return 1;
+ }
+#endif
  case 26:return index>=0&&index<parameter_count;
- case 35:return 1; // effect category
- case 45:case 48:copy(ptr,"Verbal Sample");return 1;
+ case 35:
+#ifdef VERBAL_INSTRUMENT
+ return 2;
+#else
+ return 1;
+#endif // effect category
+ case 45:case 48:
+#ifdef VERBAL_INSTRUMENT
+ copy(ptr,"Verbal Instrument");
+#else
+ copy(ptr,"Verbal Sample");
+#endif
+ return 1;
  case 47:copy(ptr,"Paul Weigl");return 1;
  case 49:return version;
  case 50:return index==SAMPLE_SCREEN_VST2?reinterpret_cast<intptr_t>(&screen):0;
- case 51:return ptr&&!std::strcmp(static_cast<const char*>(ptr),SAMPLE_SCREEN_VST2_CANDO)?1:0;
+ case 51:
+#ifdef VERBAL_INSTRUMENT
+ if(ptr&&!std::strcmp(static_cast<const char*>(ptr),"receiveVstMidiEvent"))return 1;
+#endif
+ return ptr&&!std::strcmp(static_cast<const char*>(ptr),SAMPLE_SCREEN_VST2_CANDO)?1:0;
  case 58:return 2400;
  default:return 0;
  }
@@ -191,7 +223,11 @@ intptr_t dispatch(Vst2Effect*e,int32_t op,int32_t index,intptr_t value,void*ptr,
 }
 extern "C" __attribute__((visibility("default"))) Vst2Effect* VSTPluginMain(Vst2Host host){
  auto*s=new(std::nothrow)Plugin;if(!s)return nullptr;if(!s->engine){delete s;return nullptr;}
- s->host=host;auto&e=s->effect;e.magic=vst2_magic;e.dispatcher=dispatch;e.object=s;e.programs=1;e.params=parameter_count;e.inputs=e.outputs=2;e.flags=vst2_can_replace|(1<<5);e.unique_id=uid;e.version=version;e.initial_delay=140;
+ s->host=host;auto&e=s->effect;e.magic=vst2_magic;e.dispatcher=dispatch;e.object=s;e.programs=1;e.params=parameter_count;e.inputs=e.outputs=2;e.flags=vst2_can_replace|(1<<5);
+#ifdef VERBAL_INSTRUMENT
+ e.flags|=1<<8;e.inputs=0;
+#endif
+ e.unique_id=uid;e.version=version;e.initial_delay=140;
  e.set_parameter=[](Vst2Effect*e,int32_t i,float v){of(e).set(i,v);};
  e.get_parameter=[](Vst2Effect*e,int32_t i){return i>=0&&i<parameter_count?of(e).value(i):0.f;};
  e.process_replacing=[](Vst2Effect*e,float**in,float**out,int32_t n){auto&s=of(e);s.process(in,out,n);if(s.screens&&s.host)s.host(e,35,SAMPLE_SCREEN_VST2,0,nullptr,0);};

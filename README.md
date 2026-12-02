@@ -1,54 +1,23 @@
-# Verbal Sample 0.1.1
+# Verbal Sample 0.2.0
 
-A microphone-controlled, two-oscillator synth effect for **Akai MPC Sample running Melodee 0.11.0**. Based on [Verbal 0.2.1](https://github.com/MartialsArt82/Verbal), with a native 320 × 218 display page, a compact effect-chain view and controls for the Sample's three pots.
+Verbal for **MPC Sample / Melodee**, based on Verbal by Paul Weigl. Two independent ARM64 plugins:
 
-**Experimental first build. Built for ARM64 and tested offline; not yet tested on an MPC Sample.** This is a separate project. The existing Live III Verbal plugin is unchanged.
+- **Verbal Instrument** (`VbSi`): MIDI-playable, two oscillators, 16 synth voices, four hardware-control pages. Load it as the sound of a **Plugin** track.
+- **Verbal Sample effect** (`VbSm`): microphone/audio pitch tracking, scales, chords and synth/voice mix. Its existing identity and parameter positions remain unchanged.
 
-[Download the test build](https://github.com/MartialsArt82/verbal-sample/releases/tag/v0.1.1) · [User guide](docs/USER-GUIDE.md) · [Test report](docs/TEST-REPORT.md)
+[Downloads](https://github.com/MartialsArt82/verbal-sample/releases/tag/v0.2.0) · [Instrument guide](docs/INSTRUMENT-GUIDE.md) · [Effect guide](docs/USER-GUIDE.md)
 
-![Actual plugin screen renders](preview/all-pages.png)
+**Experimental builds; hardware testing pending for the instrument.** The user confirmed the effect's MIDI-track microphone-return route on Melodee 0.11.0. No automatic MIDI recording is added by installing the plugins alone.
 
-These images come from the plugin's real screen callback, with a synthetic A3 input. They are desktop renders, not photographs of the device. Melodee draws its own B1–B3 header above the plugin.
+The [Melodee integration fork](https://github.com/MartialsArt82/melodee-sample/tree/verbal-integration), based on **Melodee by Kerem Kiliç (Ellic Studio)**, supplies the separate native VOICE MIDI recording/analysis page. That host feature is required to sing into the instrument and have notes inserted automatically into its pattern. Unmodified Melodee 0.11.0 still supplies no mic input to ordinary instrument plugins.
 
-## Included
+## Install
 
-- Verbal's monophonic singing/humming detector, Fast / Normal / Stable tracking, gate, confidence and stability.
-- Scale correction, octave shift and chord generation. Sing one note at a time; chords are generated from that root.
-- Eight oscillator sounds, plus a second oscillator with its own sound, octave, detune and blend. Oscillator 2 starts at zero blend to preserve the original sound.
-- Tone, glide, attack, release, expression, synth level, microphone gain and synth/voice mix.
-- Nine pages, live input meter, detected note and chord-tone keyboard highlights.
-- Host parameter and project/preset chunk persistence. Independent instances; no shared patch files or ALSA ports.
-- A dedicated ARM64 Linux VST2 effect (`VbSm`), using the Sample Plugin SDK's own-screen contract. No proprietary VST2 SDK is distributed.
+Extract the package and copy the **Verbal Instrument** and/or **Verbal Sample** folders into `Melodee/Plugins/` on the microSD card. The instrument is picked from a Plugin track; the effect is picked in a track effect chain. No root/SSH installer is included.
 
-## Important limits
+The earlier Audio-track live-monitor instructions were incorrect: live Audio monitoring bypasses that track's effects. The corrected effect route is a **MIDI** track's **B3 EDIT → B2 MAP → Audio → INPUT Mic / MONITOR On**, followed by **SHIFT + KNOB FX** for that track's effect chain. See the effect guide and [host findings](docs/HOST-INTEGRATION.md).
 
-This version plays **its own synth from audio input**. It does **not** create MIDI notes in Melodee tracks, drive a separate instrument track, perform offline cleanup/quantization or add a new recording interface. Melodee 0.11.0's screen SDK has no sequencer-write API; those features require a host extension. There is no hidden MIDI-loopback or transport workaround in this package.
-
-Melodee owns **B1–B3** and does not forward these buttons to plugins. Consequently the requested left / confirm / right layout cannot be assigned to them in an ordinary plugin. Use the **main encoder to browse, encoder push to confirm**, then **K1–K3** to edit the visible parameters. Push again to return to page selection. Minus/Plus also browse where Melodee forwards them. This is an explicit host limitation, not an implemented B1–B3 mapping.
-
-## Input-routing correction
-
-**The original Audio-track live-monitoring instructions were incorrect.** In Melodee 0.11.0 the live Audio-track monitor joins the master after track effects. It does not feed this plugin on that track. A Plugin instrument track also receives cleared audio input, so changing the VST type alone cannot supply the microphone.
-
-The existing host path that explicitly supplies microphone input before track effects is a **MIDI track's AUDIO return**. This is source-verified, not yet tested on hardware. See the corrected guide below. A direct microphone-powered **Plugin instrument track** needs a Melodee host extension; see [Host integration](docs/HOST-INTEGRATION.md).
-
-## Install and start
-
-1. Run **Melodee 0.11.0** on your MPC Sample. Its supported underlying firmware builds are 1.3.0.12, 1.4.0.7 and 1.4.0.8. Verbal Sample does not install or modify Melodee or firmware.
-2. Extract `Verbal-Sample-0.1.1-mpc-sample.zip`. Copy the enclosed **Verbal Sample** folder to `Melodee/Plugins/` on the microSD card:
-   ```text
-   Melodee/Plugins/Verbal Sample/VerbalSample.so
-   Melodee/Plugins/Verbal Sample/VerbalSample.sample-pages.json
-   ```
-3. For the existing effect build, select a **MIDI** track. From its Stage open **B3 EDIT → B2 MAP → Audio** and push the encoder.
-4. Set **K1 INPUT → Mic**, **K2 MONITOR → On** and a moderate **K3 LEVEL**. Use headphones. Do not select the rear input on another track/loop at the same time.
-5. Open that same track's **FX** chain and add **Plugin → VerbalSample.so** from the folder above. This uses the MIDI track's audio-return route; it does not create MIDI notes. See the corrected [guide](docs/USER-GUIDE.md) and its hardware-test caveat.
-
-No SSH/root commands are needed to copy or use this plugin on an existing Melodee installation. Melodee itself requires its normal Developer Mode/SD-card setup. This build is **not** a stock MPC Sample Knob FX, Live III package or desktop MPC plugin.
-
-## Build and verify
-
-Linux, GCC/G++, Python 3; Zig 0.13.0 for ARM64 and Pillow for preview conversion:
+## Build and test
 
 ```sh
 python3 -m venv .venv
@@ -60,8 +29,6 @@ scripts/test.sh
 .venv/bin/python scripts/package.py
 ```
 
-Tests exercise the actual shared-library entry point, microphone-to-synth processing, the screen callbacks, nine pages, parameter mappings, guarded framebuffer strides, state round trips, oscillator 2, silence and pitch at 44.1/48/96 kHz. The adapter adds about **2.9 ms** of buffering; that is additional to detection, Melodee and audio-device latency. Higher stability can still increase detector latency. No hardware latency or CPU-load claim is made.
+Both plugin variants build from the same source. Native ABI, MIDI instrument note-on/off, state, detector-rate and guarded screen tests are included. ARM64 output is cross-built with Zig 0.13.0. Tests do not establish device CPU headroom or real singing accuracy.
 
-[Source provenance and SDK contract](THIRD_PARTY.md) · [License](LICENSE)
-
-[Support development on Ko-fi](https://ko-fi.com/paulweigl/tip). No donation UI is included in the plugin.
+[License](LICENSE) · [Third-party credits](THIRD_PARTY.md) · [Support on Ko-fi](https://ko-fi.com/paulweigl/tip)
