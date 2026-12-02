@@ -26,4 +26,3 @@ enum : int32_t { eff_open = 0, eff_close = 1, eff_get_param_label = 6, eff_get_p
                  eff_set_sample_rate = 10, eff_get_effect_name = 45, eff_get_vendor_string = 47, eff_get_product_string = 48,
                  eff_vendor_specific = 50, eff_can_do = 51 };
 enum : int32_t { host_automate = 0, host_vendor_specific = 35, host_can_do = 37 };
-

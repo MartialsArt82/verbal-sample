@@ -1,5 +1,13 @@
 name: Build and verify Melodee plugin
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested ARM64 package as the v0.1.0 prerelease
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -22,3 +30,29 @@ jobs:
         with:
           name: Verbal-Sample-0.1.0-Melodee-ARM64
           path: dist/*
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Verbal-Sample-0.1.0-Melodee-ARM64
+          path: dist
+      - name: Verify packaged files
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS.txt
+      - name: Publish experimental build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create v0.1.0 dist/*
+          --repo "${{ github.repository }}"
+          --target "${{ github.sha }}"
+          --prerelease
+          --title "Verbal Sample 0.1.0 — Melodee 0.11.0 test build"
+          --notes-file docs/RELEASE-NOTES.md
