@@ -1,4 +1,4 @@
-// MIT. Verbal Sample 0.2.1: native Melodee preference + SDK compatibility adapter.
+// MIT. Verbal Sample 0.2.2: native Melodee preference + SDK compatibility adapter.
 #include <sample_screen.h>
 #include <algorithm>
 #include <array>
@@ -18,9 +18,9 @@ extern "C" {
 
 namespace {
 #ifdef VERBAL_INSTRUMENT
-constexpr uint32_t version=201, uid=0x56625369; // VbSi
+constexpr uint32_t version=202, uid=0x56625369; // VbSi
 #else
-constexpr uint32_t version=201, uid=0x5662536d;
+constexpr uint32_t version=202, uid=0x5662536d;
 #endif // VbSm; independent from Live III Verbal PwVs.
 constexpr uint32_t bg=0x373c42, text=0xf0f0ee, dim=0xa7adb4, card=0x15191e;
 constexpr uint32_t colours[3]={0xff596e,0x52da9a,0x6ab5ff};
@@ -61,6 +61,11 @@ struct Plugin {
  }
  void reset(){clock=0;input_count=rendered=0;fill=snapshot_frames=0;std::memset(output_ring,0,sizeof output_ring);std::memset(previous_input,0,sizeof previous_input);api->set_param(engine,"transport","0");}
  void process(float**in,float**out,int n) {
+#ifdef VERBAL_INSTRUMENT
+  // VST2 numInputs == 0: a host may pass nullptr or a dummy table of ANY size.
+  // Never inspect that table; microphone capture belongs to the Melodee host.
+  (void)in;
+#endif
   if(n<=0||!out||!out[0]||!out[1])return;
   if(!engine){std::fill_n(out[0],n,0);std::fill_n(out[1],n,0);return;}
   if(reset_requested.exchange(false))reset();
@@ -69,7 +74,11 @@ struct Plugin {
   midi_count=0;
   const double ratio=44100./rate;
   for(int f=0;f<n;f++){
-   float x[2]={in&&in[0]?in[0][f]:0,in&&in[1]?in[1][f]:0};
+   float x[2]={0,0};
+#ifndef VERBAL_INSTRUMENT
+   x[0]=in&&in[0]?in[0][f]:0;
+   x[1]=in&&in[1]?in[1][f]:0;
+#endif
    for(float &v:x)if(!std::isfinite(v))v=0; // A faulty upstream source must not poison the detector.
    double old_clock=clock;clock+=ratio;
    while(double(input_count+1)<=clock){
@@ -110,7 +119,7 @@ bool draw(const void* e,const sample_screen_frame_t*f){
  Canvas g{f->pixels,int(f->width),int(f->height),int(f->stride)};
  // A quiet brushed surface; static lines, no full-screen animation.
  for(int y=0;y<g.h;y++)g.fill(0,y,g.w,1,bg+uint32_t(y%4==0?0x020202:0));
- g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.2.1",dim,1);
+ g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.2.2",dim,1);
  int showing=s.choosing?s.pending:s.page;
  g.print(8,28,pages[showing].name,colours[1],1);
  char status[48];

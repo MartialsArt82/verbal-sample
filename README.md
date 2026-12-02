@@ -1,15 +1,15 @@
-# Verbal Sample 0.2.1
+# Verbal Sample 0.2.2
 
 Verbal for **MPC Sample / Melodee**, based on Verbal by Paul Weigl. Two independent ARM64 plugins:
 
 - **Verbal Instrument** (`VbSi`): MIDI-playable, two oscillators, 16 synth voices, four hardware-control pages. In the integrated Melodee fork it uses native Melodee controls and the eight-octave keyboard; other SDK hosts retain the compatibility screen. Load it as the sound of a **Plugin** track.
 - **Verbal Sample effect** (`VbSm`): microphone/audio pitch tracking, scales, chords and synth/voice mix. Its existing identity and parameter positions remain unchanged.
 
-[Downloads](https://github.com/MartialsArt82/verbal-sample/releases/tag/v0.2.1) · [Instrument guide](docs/INSTRUMENT-GUIDE.md) · [Effect guide](docs/USER-GUIDE.md)
+[Downloads](https://github.com/MartialsArt82/verbal-sample/releases/tag/v0.2.2) · [Instrument guide](docs/INSTRUMENT-GUIDE.md) · [Effect guide](docs/USER-GUIDE.md)
 
 **Experimental builds; hardware testing pending for the instrument.** The user confirmed the effect's MIDI-track microphone-return route on Melodee 0.11.0. No automatic MIDI recording is added by installing the plugins alone.
 
-The [complete SD package and illustrated handbook](https://github.com/MartialsArt82/melodee-sample/releases/tag/v0.11.0-verbal.2) provide the direct Voice2MIDI track shortcut and voice/synth monitoring.
+The [complete SD package and illustrated handbook](https://github.com/MartialsArt82/melodee-sample/releases/tag/v0.11.0-verbal.3) provide the direct Voice2MIDI track shortcut and voice/synth monitoring.
 
 The [Melodee integration fork](https://github.com/MartialsArt82/melodee-sample/tree/verbal-integration), based on **Melodee by Kerem Kiliç (Ellic Studio)**, supplies the separate native VOICE MIDI recording/analysis page. That host feature is required to sing into the instrument and have notes inserted automatically into its pattern. Unmodified Melodee 0.11.0 still supplies no mic input to ordinary instrument plugins.
 

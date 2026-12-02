@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the tested ARM64 package as the v0.2.1 prerelease
+        description: Publish the tested ARM64 package as the v0.2.2 prerelease
         type: boolean
         default: false
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - run: .venv/bin/python scripts/package.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Verbal-Sample-0.2.1-Melodee-ARM64
+          name: Verbal-Sample-0.2.2-Melodee-ARM64
           path: dist/*
 
   publish:
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: Verbal-Sample-0.2.1-Melodee-ARM64
+          name: Verbal-Sample-0.2.2-Melodee-ARM64
           path: dist
       - name: Verify packaged files
         working-directory: dist
@@ -50,9 +50,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          gh release create v0.2.1 dist/*
+          gh release create v0.2.2 dist/*
           --repo "${{ github.repository }}"
           --target "${{ github.sha }}"
           --prerelease
-          --title "Verbal Sample 0.2.1 — Melodee 0.11.0 test build"
+          --title "Verbal Sample 0.2.2 — Melodee 0.11.0 test build"
           --notes-file docs/RELEASE-NOTES.md

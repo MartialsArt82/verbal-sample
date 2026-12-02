@@ -1,4 +1,4 @@
-# Verbal Instrument 0.2.1
+# Verbal Instrument 0.2.2
 
 The MIDI-playable instrument variant uses the same Verbal synth sounds and second oscillator as the microphone effect. Its VST2 identity is `VbSi`, independent of effect `VbSm`; both may be installed. It takes MIDI note-on/off, supports chords with up to 16 synth voices and saves its own parameters.
 

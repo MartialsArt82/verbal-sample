@@ -1,4 +1,4 @@
-# Verbal Sample 0.2.1 — Validation report
+# Verbal Sample 0.2.2 — Validation report
 
 Date: 2026-12-02. Target: Melodee 0.11.0, MPC Sample ARM64.
 
@@ -23,10 +23,14 @@ Load on Melodee 0.11.0, effect-chain input monitoring, full-screen and strip beh
 
 There is no offline-analysis / MIDI-grid recording test because those features are not included. No MPC Sample, firmware, Melodee installation, paid synth or original Verbal installation was modified.
 
-## Instrument variant 0.2.1
+## Instrument variant 0.2.2
 
 The shared object exports a separate VbSi identity and advertises a MIDI synth with no audio input. A native ABI test sends note-on and note-off through the real VST event callback, verifies finite audible output and a release to silence. Both ARM64 variants compile. The new host-native recording workflow is tested in the Melodee fork rather than claimed as a plugin SDK feature.
 
-## Native UI / usability update 0.2.1
+## Native UI / usability update 0.2.2
 
 Native and ARM64 builds pass. SDK fallback drawing guards, DSP regression, ABI and MIDI note-on/off tests pass; the instrument test also verifies reduced amplitude at Express 0.25x. The integration fork negotiates native controls, supplies the separate microphone monitor, direct track shortcut and eight-octave host keyboard. Physical validation of the new host monitoring/UI remains pending.
+
+## Zero-input crash regression 0.2.2
+
+The supplied crash points to `VerbalInstrument.so+0x2004`, a read through `in[1]` in the old instrument processing adapter. A zero-input instrument is not entitled to access this channel. The new test places Melodee's single dummy input pointer at a readable page boundary and protects the next page. The old native binary fails with SIGSEGV (exit 139); the corrected binary passes the same test and also accepts nullptr inputs. The instrument never inspects the input table; the two-input effect is unchanged. No uploaded crash log or user action history is included in this repository.

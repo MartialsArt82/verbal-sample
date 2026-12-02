@@ -13,3 +13,6 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc -Ivendor/sample-sdk tests/load_te
 build/test/load-test
 g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc tests/instrument_test.cpp -ldl -o build/test/instrument-test
 build/test/instrument-test
+
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc tests/zero_input_test.cpp -ldl -o build/test/zero-input-test
+build/test/zero-input-test
