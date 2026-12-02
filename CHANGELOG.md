@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-02
+
+- Improve spacing in the compact effect-strip selector and parameter cards; keep the minimum-height fallback readable.
+
 ## 0.1.0 — 2026-12-02
 
 First experimental MPC Sample / Melodee 0.11.0 port, based on Verbal 0.2.1.

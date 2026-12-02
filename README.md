@@ -1,10 +1,10 @@
-# Verbal Sample 0.1.0
+# Verbal Sample 0.1.1
 
 A microphone-controlled, two-oscillator synth effect for **Akai MPC Sample running Melodee 0.11.0**. Based on [Verbal 0.2.1](https://github.com/MartialsArt82/Verbal), with a native 320 × 218 display page, a compact effect-chain view and controls for the Sample's three pots.
 
 **Experimental first build. Built for ARM64 and tested offline; not yet tested on an MPC Sample.** This is a separate project. The existing Live III Verbal plugin is unchanged.
 
-[Download the test build](https://github.com/MartialsArt82/verbal-sample/releases/tag/v0.1.0) · [User guide](docs/USER-GUIDE.md) · [Test report](docs/TEST-REPORT.md)
+[Download the test build](https://github.com/MartialsArt82/verbal-sample/releases/tag/v0.1.1) · [User guide](docs/USER-GUIDE.md) · [Test report](docs/TEST-REPORT.md)
 
 ![Actual plugin screen renders](preview/all-pages.png)
 
@@ -29,7 +29,7 @@ Melodee owns **B1–B3** and does not forward these buttons to plugins. Conseque
 ## Install and start
 
 1. Run **Melodee 0.11.0** on your MPC Sample. Its supported underlying firmware builds are 1.3.0.12, 1.4.0.7 and 1.4.0.8. Verbal Sample does not install or modify Melodee or firmware.
-2. Extract `Verbal-Sample-0.1.0-mpc-sample.zip`. Copy the enclosed **Verbal Sample** folder to `Melodee/Plugins/` on the microSD card:
+2. Extract `Verbal-Sample-0.1.1-mpc-sample.zip`. Copy the enclosed **Verbal Sample** folder to `Melodee/Plugins/` on the microSD card:
    ```text
    Melodee/Plugins/Verbal Sample/VerbalSample.so
    Melodee/Plugins/Verbal Sample/VerbalSample.sample-pages.json

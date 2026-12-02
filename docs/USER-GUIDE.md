@@ -1,4 +1,4 @@
-# Verbal Sample 0.1.0 — User guide
+# Verbal Sample 0.1.1 — User guide
 
 ## Compatibility
 
@@ -9,7 +9,7 @@
 
 ## Installation
 
-Download the ARM64 package from this repository's v0.1.0 prerelease. Extract it and copy **Verbal Sample** to `Melodee/Plugins` on the card. Keep its `.so` and `.sample-pages.json` files together. Melodee scans subfolders. Use the extracted folder for this first build, rather than relying on automatic ZIP installation.
+Download the ARM64 package from this repository's v0.1.1 prerelease. Extract it and copy **Verbal Sample** to `Melodee/Plugins` on the card. Keep its `.so` and `.sample-pages.json` files together. Melodee scans subfolders. Use the extracted folder for this first build, rather than relying on automatic ZIP installation.
 
 To remove it, remove the effect from its track, save the project, stop Melodee and delete that folder. Existing Live III Verbal installations and projects are unaffected.
 

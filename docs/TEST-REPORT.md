@@ -1,4 +1,4 @@
-# Verbal Sample 0.1.0 — Validation report
+# Verbal Sample 0.1.1 — Validation report
 
 Date: 2026-12-02. Target: Melodee 0.11.0, MPC Sample ARM64.
 

@@ -1,4 +1,4 @@
-First experimental **Verbal Sample 0.1.0** for **MPC Sample running Melodee 0.11.0**, based on Verbal 0.2.1.
+First experimental **Verbal Sample 0.1.1** for **MPC Sample running Melodee 0.11.0**, based on Verbal 0.2.1.
 
 This is an **ARM64 audio effect** for the microphone/audio track's FX chain. It plays Verbal's own synth; it is not an instrument-track MIDI recorder.
 
@@ -11,7 +11,7 @@ This is an **ARM64 audio effect** for the microphone/audio track's FX chain. It 
 
 ## Install
 
-Extract **Verbal-Sample-0.1.0-mpc-sample.zip** and copy its **Verbal Sample** folder into **Melodee/Plugins/** on the microSD card. Create/select an **Audio** track, choose **Mic** and **Monitor On** on INPUT, then open **B3 → FX** and load `VerbalSample.so` in a Plugin slot. Use headphones. Push the encoder to open the full plugin page, then push to confirm a page; K1–K3 edit it.
+Extract **Verbal-Sample-0.1.1-mpc-sample.zip** and copy its **Verbal Sample** folder into **Melodee/Plugins/** on the microSD card. Create/select an **Audio** track, choose **Mic** and **Monitor On** on INPUT, then open **B3 → FX** and load `VerbalSample.so` in a Plugin slot. Use headphones. Push the encoder to open the full plugin page, then push to confirm a page; K1–K3 edit it.
 
 The included guide describes installation, all controls, monitoring, troubleshooting and removal. No root/SSH installer is included; an existing Melodee setup is required. This is not a stock Sample Knob FX or Live III package.
 

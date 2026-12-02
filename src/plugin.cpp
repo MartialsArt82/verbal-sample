@@ -1,4 +1,4 @@
-// MIT. Verbal Sample 0.1.0: Melodee screen + VST2 effect adapter.
+// MIT. Verbal Sample 0.1.1: Melodee screen + VST2 effect adapter.
 #include <sample_screen.h>
 #include <algorithm>
 #include <array>
@@ -17,7 +17,7 @@ extern "C" {
 #include "canvas.h"
 
 namespace {
-constexpr uint32_t version=100, uid=0x5662536d; // VbSm; independent from Live III Verbal PwVs.
+constexpr uint32_t version=101, uid=0x5662536d; // VbSm; independent from Live III Verbal PwVs.
 constexpr uint32_t bg=0x373c42, text=0xf0f0ee, dim=0xa7adb4, card=0x15191e;
 constexpr uint32_t colours[3]={0xff596e,0x52da9a,0x6ab5ff};
 struct Plugin {
@@ -103,7 +103,7 @@ bool draw(const void* e,const sample_screen_frame_t*f){
  Canvas g{f->pixels,int(f->width),int(f->height),int(f->stride)};
  // A quiet brushed surface; static lines, no full-screen animation.
  for(int y=0;y<g.h;y++)g.fill(0,y,g.w,1,bg+uint32_t(y%4==0?0x020202:0));
- g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.1.0",dim,1);
+ g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.1.1",dim,1);
  int showing=s.choosing?s.pending:s.page;
  g.print(8,28,pages[showing].name,colours[1],1);
  char status[48];
@@ -113,17 +113,23 @@ bool draw(const void* e,const sample_screen_frame_t*f){
  int mw=g.w/2;g.fill(g.w-mw-8,43,mw,7,card);
  for(int x=0;x<mw*std::clamp(meter,0,100)/100;x++)g.fill(g.w-mw-8+x,43,1,7,x>mw*.9?colours[0]:x>mw*.75?0xffc15c:colours[1]);
  if(s.choosing){
-  g.fill(6,61,g.w-12,g.h-85,card);
-  g.print(16,73,"CHOOSE A PAGE",text,1);
-  g.print(16,94,pages[showing].name,colours[1],g.w>=300?2:1);
-  g.print(16,std::min(123,g.h-40),"WHEEL OR -/+ TO BROWSE",dim,1);
+  if(g.h<130){
+   g.fill(6,57,g.w-12,g.h-73,card);
+   g.print(16,65,pages[showing].name,colours[1],1);
+  }else{
+   g.fill(6,61,g.w-12,g.h-85,card);
+   g.print(16,73,"CHOOSE A PAGE",text,1);
+   g.print(16,g.h<175?87:94,pages[showing].name,colours[1],g.h>=175&&g.w>=300?2:1);
+   g.print(16,std::min(123,g.h-40),"WHEEL OR -/+ TO BROWSE",dim,1);
+  }
  }else{
-  const bool small=g.h<175;int cy=small?85:106;int radius=small?16:23;
+  const bool tiny=g.h<130,small=g.h<175;int cy=small?92:106;int radius=small?14:23;
   for(int k=0;k<3;k++){
    int x=k*g.w/3,w=g.w/3,id=pages[s.page].ids[k];float v=s.value(id);
-   g.fill(x+3,60,w-6,(small?60:92),card);
+   g.fill(x+3,tiny?57:60,w-6,tiny?22:(small?65:92),card);
    char label[32];std::snprintf(label,sizeof label,"%s",parameters[id].name);for(char*c=label;*c;c++)if(*c>='a'&&*c<='z')*c-=32;
-   g.fill(x+5,64,w-10,9,card);g.print(x+8,66,label,colours[k],1);
+   g.fill(x+5,tiny?58:64,w-10,9,card);g.print(x+8,tiny?59:66,label,colours[k],1);
+   if(tiny){char b[32];value_text(id,v,b,sizeof b);g.print(x+8,71,b,text,1);continue;}
    float cx=x+w/2.f;
    g.disc(cx,cy,radius+2,0x090c10);g.disc(cx,cy,radius,0xcdd1d5);
    float a=-2.3562f+4.7124f*v;g.disc(cx+std::sin(a)*(radius-5),cy-std::cos(a)*(radius-5),3.5f,k==0?0x9e1230:k==1?0x005b36:0x16449c);
