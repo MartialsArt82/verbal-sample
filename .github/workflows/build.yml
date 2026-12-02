@@ -1,0 +1,24 @@
+name: Build and verify Melodee plugin
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements-build.txt
+      - run: scripts/build.sh native
+      - run: scripts/build.sh aarch64
+      - run: scripts/test.sh
+      - run: .venv/bin/python scripts/previews.py
+      - run: .venv/bin/python scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Verbal-Sample-0.1.0-Melodee-ARM64
+          path: dist/*
