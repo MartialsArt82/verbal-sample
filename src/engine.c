@@ -528,6 +528,7 @@ static void process(void*v,const int16_t*in,int16_t*out,int frames){Voice*s=v;vs
  double attack=1-exp(-1/(SR*s->p[10]*.001)),release=1-exp(-1/(SR*s->p[11]*.001));
  double filt=1-exp(-2*PI*s->p[8]/SR);
 #ifdef VOICESYNTH_PLAYER
+ double ratio2=pow(2,(12*round(s->p[28])+s->p[29]/100)/12.);
  double targets[PLAYER_VOICES];
  for(int j=0;j<PLAYER_VOICES;j++)targets[j]=s->voices[j].note<0?0:440*pow(2,(s->voices[j].note+12*round(s->p[3])-69)/12.);
  const double slew=1-exp(-1/(SR*.003));
@@ -540,7 +541,6 @@ static void process(void*v,const int16_t*in,int16_t*out,int frames){Voice*s=v;vs
    if(!voice->held&&voice->amp<1e-6){voice->note=-1;continue;}
    count++;sum_amp+=voice->amp;peak_amp=fmax(peak_amp,voice->amp);voice->freq+=glide*(targets[j]-voice->freq);
    double step=clamp(voice->freq/SR,.0001,.4);voice->phase+=step;if(voice->phase>=1)voice->phase-=1;
-   double ratio2=pow(2,(12*round(s->p[28])+s->p[29]/100)/12.);
    double step2=clamp(voice->freq*ratio2/SR,.0001,.4);voice->phase2=fmod(voice->phase2+step2,1.);
    double y=(oscillator(voice->phase,step,(int)round(s->p[20]))+s->p[30]*oscillator(voice->phase2,step2,(int)round(s->p[27])))/(1+s->p[30]);voice->filter+=filt*(y-voice->filter);
    mixed+=voice->filter*voice->amp;

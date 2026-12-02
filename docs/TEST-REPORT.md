@@ -1,4 +1,4 @@
-# Verbal Sample 0.1.1 — Validation report
+# Verbal Sample 0.2.0 — Validation report
 
 Date: 2026-12-02. Target: Melodee 0.11.0, MPC Sample ARM64.
 
@@ -22,3 +22,7 @@ Date: 2026-12-02. Target: Melodee 0.11.0, MPC Sample ARM64.
 Load on Melodee 0.11.0, effect-chain input monitoring, full-screen and strip behavior, physical pot pickup, project save/reload, CPU load under a real project, audio-device compatibility and measured end-to-end tracking latency. Synthetic tests do not establish singing accuracy for all voices or prove real-time CPU headroom on the device.
 
 There is no offline-analysis / MIDI-grid recording test because those features are not included. No MPC Sample, firmware, Melodee installation, paid synth or original Verbal installation was modified.
+
+## Instrument variant 0.2.0
+
+The shared object exports a separate VbSi identity and advertises a MIDI synth with no audio input. A native ABI test sends note-on and note-off through the real VST event callback, verifies finite audible output and a release to silence. Both ARM64 variants compile. The new host-native recording workflow is tested in the Melodee fork rather than claimed as a plugin SDK feature.
