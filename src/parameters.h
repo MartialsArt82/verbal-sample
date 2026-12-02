@@ -65,6 +65,8 @@ inline void value_text(int i,float v,char*b,size_t size) {
  else if(i==9||i==10||i==11) std::snprintf(b,size,"%.0f MS",x);
  else if(i==29) std::snprintf(b,size,"%.0f CT",x);
  else if(i==3||i==28) std::snprintf(b,size,"%d OCT",n);
+ else if(i==12||i==13||i==30) std::snprintf(b,size,"%.0f%%",x*100);
+ else if(i==15) std::snprintf(b,size,"%.2f X",x);
  else if(i==22) std::snprintf(b,size,"%.0f%% VOX",x*100);
  else if(i==26) std::snprintf(b,size,"%.0f%%",x);
  else std::snprintf(b,size,"%.2f",x);

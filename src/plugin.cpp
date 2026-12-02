@@ -1,4 +1,4 @@
-// MIT. Verbal Sample 0.1.1: Melodee screen + VST2 effect adapter.
+// MIT. Verbal Sample 0.2.1: native Melodee preference + SDK compatibility adapter.
 #include <sample_screen.h>
 #include <algorithm>
 #include <array>
@@ -18,14 +18,14 @@ extern "C" {
 
 namespace {
 #ifdef VERBAL_INSTRUMENT
-constexpr uint32_t version=200, uid=0x56625369; // VbSi
+constexpr uint32_t version=201, uid=0x56625369; // VbSi
 #else
-constexpr uint32_t version=200, uid=0x5662536d;
+constexpr uint32_t version=201, uid=0x5662536d;
 #endif // VbSm; independent from Live III Verbal PwVs.
 constexpr uint32_t bg=0x373c42, text=0xf0f0ee, dim=0xa7adb4, card=0x15191e;
 constexpr uint32_t colours[3]={0xff596e,0x52da9a,0x6ab5ff};
 struct Plugin {
- Vst2Effect effect{}; Vst2Host host=nullptr; bool screens=false;
+ Vst2Effect effect{}; Vst2Host host=nullptr; bool screens=false, native_ui=false;
  const mpc_engine_t* api=mpc_engine(); void* engine=nullptr;
  std::atomic<float> values[parameter_count]; float applied[parameter_count];
  std::atomic<int> note{-1}, mask{0}, meter{0};
@@ -110,7 +110,7 @@ bool draw(const void* e,const sample_screen_frame_t*f){
  Canvas g{f->pixels,int(f->width),int(f->height),int(f->stride)};
  // A quiet brushed surface; static lines, no full-screen animation.
  for(int y=0;y<g.h;y++)g.fill(0,y,g.w,1,bg+uint32_t(y%4==0?0x020202:0));
- g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.2.0",dim,1);
+ g.print(8,7,"VERBAL",text);g.print(g.w-66,10,"0.2.1",dim,1);
  int showing=s.choosing?s.pending:s.page;
  g.print(8,28,pages[showing].name,colours[1],1);
  char status[48];
@@ -140,16 +140,17 @@ bool draw(const void* e,const sample_screen_frame_t*f){
    float cx=x+w/2.f;
    g.disc(cx,cy,radius+2,0x090c10);g.disc(cx,cy,radius,0xcdd1d5);
    float a=-2.3562f+4.7124f*v;g.disc(cx+std::sin(a)*(radius-5),cy-std::cos(a)*(radius-5),3.5f,k==0?0x9e1230:k==1?0x005b36:0x16449c);
-   if(f->pots[k]>=0&&!f->pots_live[k]){float p=-2.3562f+4.7124f*f->pots[k]/127.f;g.disc(cx+std::sin(p)*(radius+7),cy-std::cos(p)*(radius+7),2,colours[k]);}
    char b[32];value_text(id,v,b,sizeof b);g.print(x+8,cy+radius+7,b,text,1);
   }
   if(!small){
-   // One octave highlights every chord tone; the detected octave is in the note readout.
-   int base=7,kw=(g.w-14)/7,top=163,kh=std::max(12,g.h-190);
-   const int white[]={0,2,4,5,7,9,11};
-   for(int k=0;k<7;k++)g.fill(base+k*kw,top,kw-2,kh,(mask&(1<<white[k]))?colours[1]:0xe5e7e8);
-   const int black[]={1,3,6,8,10},after[]={0,1,3,4,5};
-   for(int k=0;k<5;k++)g.fill(base+(after[k]+1)*kw-kw/4,top,kw/2,kh*2/3,(mask&(1<<black[k]))?colours[1]:0x11151b);
+   // Eight octaves: C0 through B7, with actual-register highlighting.
+   const float kw=(g.w-14)/56.f;const int base=7,top=163,kh=std::max(12,g.h-190);
+   const int white[]={0,2,4,5,7,9,11},black[]={1,3,6,8,10},after[]={0,1,3,4,5};
+   auto lit=[&](int n){return note>=0&&n>=note&&n<=note+12&&(mask&(1<<(n%12)));};
+   for(int o=0;o<8;o++){
+    for(int k=0;k<7;k++){int n=12+o*12+white[k];g.fill(int(base+(o*7+k)*kw),top,std::max(1,int(kw)-1),kh,lit(n)?colours[1]:0xe5e7e8);}
+    for(int k=0;k<5;k++){int n=12+o*12+black[k];g.fill(int(base+(o*7+after[k]+1)*kw-kw*.3f),top,std::max(1,int(kw*.6f)),kh*2/3,lit(n)?colours[1]:0x11151b);}
+   }
   }
  }
  g.print(8,g.h-12,s.choosing?"PUSH TO OPEN   K1-K3 AFTER OPEN":"PUSH PAGES    K1-K3 EDIT",dim,1);
@@ -173,7 +174,7 @@ const sample_screen_t screen{draw,input,controls};
 intptr_t dispatch(Vst2Effect*e,int32_t op,int32_t index,intptr_t value,void*ptr,float opt){
  auto&s=of(e);
  switch(op){
- case 0:s.screens=s.host&&s.host(e,37,0,0,(void*)SAMPLE_SCREEN_VST2_CANDO,0)==1;return 0;
+ case 0:s.native_ui=s.host&&s.host(e,37,0,0,(void*)"verbal.native-ui/1",0)==1;s.screens=!s.native_ui&&s.host&&s.host(e,37,0,0,(void*)SAMPLE_SCREEN_VST2_CANDO,0)==1;return 0;
  case 1:delete &s;return 0;
  case 3:copy(ptr,"Default",24);return 1;
  case 6:copy(ptr,"",8);return 0;
@@ -210,12 +211,12 @@ intptr_t dispatch(Vst2Effect*e,int32_t op,int32_t index,intptr_t value,void*ptr,
  return 1;
  case 47:copy(ptr,"Paul Weigl");return 1;
  case 49:return version;
- case 50:return index==SAMPLE_SCREEN_VST2?reinterpret_cast<intptr_t>(&screen):0;
+ case 50:return !s.native_ui&&index==SAMPLE_SCREEN_VST2?reinterpret_cast<intptr_t>(&screen):0;
  case 51:
 #ifdef VERBAL_INSTRUMENT
  if(ptr&&!std::strcmp(static_cast<const char*>(ptr),"receiveVstMidiEvent"))return 1;
 #endif
- return ptr&&!std::strcmp(static_cast<const char*>(ptr),SAMPLE_SCREEN_VST2_CANDO)?1:0;
+ return !s.native_ui&&ptr&&!std::strcmp(static_cast<const char*>(ptr),SAMPLE_SCREEN_VST2_CANDO)?1:0;
  case 58:return 2400;
  default:return 0;
  }

@@ -536,7 +536,7 @@ static void process(void*v,const int16_t*in,int16_t*out,int frames){Voice*s=v;vs
   double mixed=0,sum_amp=0,peak_amp=0;int count=0;
   for(int j=0;j<PLAYER_VOICES;j++){
    PlayerVoice*voice=&s->voices[j];if(voice->note<0)continue;
-   double goal=voice->held&&s->p[14]>.5?voice->velocity:0;
+   double goal=voice->held&&s->p[14]>.5?clamp(voice->velocity*s->p[15],0,1):0;
    voice->amp+=(goal>voice->amp?attack:release)*(goal-voice->amp);
    if(!voice->held&&voice->amp<1e-6){voice->note=-1;continue;}
    count++;sum_amp+=voice->amp;peak_amp=fmax(peak_amp,voice->amp);voice->freq+=glide*(targets[j]-voice->freq);

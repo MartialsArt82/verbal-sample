@@ -12,7 +12,13 @@ int main(){
     e->dispatcher(e,10,0,0,nullptr,48000);Midi m;Events events;events.events[0]=&m;m.data[0]=0x90;m.data[1]=69;m.data[2]=100;e->dispatcher(e,25,0,0,&events,0);
     float a[128],b[128];float*out[]={a,b};double energy=0;
     for(int k=0;k<200;k++){e->process_replacing(e,nullptr,out,128);for(float v:a){assert(std::isfinite(v));energy+=v*v;}}
-    assert(energy>1);m.data[0]=0x80;m.data[2]=0;e->dispatcher(e,25,0,0,&events,0);
+    assert(energy>1);
+    e->set_parameter(e,15,0); // Expression 0.25x: keep the original parameter slot.
+    for(int k=0;k<50;k++)e->process_replacing(e,nullptr,out,128);
+    double quiet_energy=0;
+    for(int k=0;k<200;k++){e->process_replacing(e,nullptr,out,128);for(float v:a)quiet_energy+=v*v;}
+    assert(quiet_energy<energy*.2);
+    m.data[0]=0x80;m.data[2]=0;e->dispatcher(e,25,0,0,&events,0);
     for(int k=0;k<1000;k++)e->process_replacing(e,nullptr,out,128);
     for(float v:a)assert(std::fabs(v)<.0001);
     e->dispatcher(e,1,0,0,nullptr,0);dlclose(lib);std::puts("MIDI instrument ABI, polyphonic-engine note on/off and silence passed");
